@@ -1,7 +1,7 @@
 # 地图：nacos-admin — 面向 Agent 的 Nacos 3.x 运维 CLI
 
 Type: map
-Status: open
+Status: complete
 
 ## 终点
 
@@ -37,10 +37,11 @@ Status: open
 - [定输出与错误契约细节（TOON 渲染、分页、退出码）](issues/08-output-error-contract.md)：只输出 `data`，null 静默；`--select` 点号投影；`--page/--page-size/--all`；错误 stderr 单行 `error: <category>: <message>` + hint；退出码 0/1/2/3/4（成功/业务/用法/鉴权/网络）；table 限资源命令；`--verbose`
 - [定客户端实现：手写还是代码生成](issues/09-client-implementation.md)：规格驱动表（固化 `spec/api.json` 快照 + 生成 operation 表）+ 手写传输层 + 响应 RawMessage 透传；不用代码生成器；JSON 字符串参数接受内联 JSON/`@file` 并校验；依赖 cobra + yaml.v3 + toon-go + resty；30s 超时不自动重试
 - [定 Agent 接入与命令可发现性设计](issues/10-agent-discovery.md)：自定义高密度 `--help`（含对应接口与 `[read|write|delete]` 标注）；`nacos-admin schema [command...]` 机器可读自描述（默认 TOON）；仓库附 AGENTS 片段 + OpenCode skill + README；常见错误附 `hint:`
+- [定仓库结构、测试与发布流程](issues/11-repo-testing-release.md)：模块 `github.com/devcxl/nacos-admin-cli`（二进制 `nacos-admin`）；cmd + internal 布局；单测 + Docker 集成按需跑；goreleaser 发布；完整 CI（gofmt/vet/race/build/覆盖度检查）
 
 ## 尚未明确
 
-- 版本演进与 API 废弃跟进策略
+（无）
 
 ## 范围之外
 
