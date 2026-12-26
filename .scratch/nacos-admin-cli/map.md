@@ -36,12 +36,11 @@ Status: open
 - [定认证与 profile 配置模型](issues/07-auth-profile.md)：每 profile 一个 YAML（`~/.nacos-admin/<name>.yaml`），`server` 单 URL；`auth.type` 五类（none/nacos/aliyun/token/oidc）可推断；`NACOS_ADMIN_*` 环境变量；token 磁盘缓存 `~/.cache/nacos-admin/` 自动刷新、403 重试一次；明文 0600 + 脱敏；`profile list|show|use`
 - [定输出与错误契约细节（TOON 渲染、分页、退出码）](issues/08-output-error-contract.md)：只输出 `data`，null 静默；`--select` 点号投影；`--page/--page-size/--all`；错误 stderr 单行 `error: <category>: <message>` + hint；退出码 0/1/2/3/4（成功/业务/用法/鉴权/网络）；table 限资源命令；`--verbose`
 - [定客户端实现：手写还是代码生成](issues/09-client-implementation.md)：规格驱动表（固化 `spec/api.json` 快照 + 生成 operation 表）+ 手写传输层 + 响应 RawMessage 透传；不用代码生成器；JSON 字符串参数接受内联 JSON/`@file` 并校验；依赖 cobra + yaml.v3 + toon-go + resty；30s 超时不自动重试
+- [定 Agent 接入与命令可发现性设计](issues/10-agent-discovery.md)：自定义高密度 `--help`（含对应接口与 `[read|write|delete]` 标注）；`nacos-admin schema [command...]` 机器可读自描述（默认 TOON）；仓库附 AGENTS 片段 + OpenCode skill + README；常见错误附 `hint:`
 
 ## 尚未明确
 
-- 重试、超时、并发与幂等语义
 - 版本演进与 API 废弃跟进策略
-- README / Agent 接入文档结构
 
 ## 范围之外
 
