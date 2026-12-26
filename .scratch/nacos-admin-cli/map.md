@@ -27,13 +27,14 @@ Status: open
 
 <!-- 每张关闭的票一行：标题（链接）：一句话结论 -->
 
+- [调研用户已有 Go CLI 项目的工程约定](issues/04-existing-cli-conventions.md)：现有 CLI 都不用框架，v2ex-cli 的测试/输出/错误/安全/CI 做法可借鉴，cobra、profile、goreleaser 需新建（`research/cli-conventions` 分支 `docs/research/cli-conventions.md` @ `21cd9ff`）
+- [调研 Nacos 3.x 运维 API 四种认证方式的接入事实](issues/01-auth-facts.md)：用户名/密码走 `/v3/auth/user/login` 取 `accessToken`（TTL 默认 18000s，无 refresh）；MSE 用每请求 SPAS HMAC-SHA1 签名不换 token；OIDC token 由 IdP 签发走 Bearer/accessToken 头，无设备码流程；鉴权失败统一 HTTP 403 + `code 10001`（`research/auth-facts` 分支 `docs/research/auth-facts.md` @ `f881cc2`）
+- [查证是否存在可复用的 OpenAPI/Swagger 规格与官方封装](issues/03-openapi-and-reuse.md)：存在 OpenAPI 3.1.0 静态快照（154 path / 195 operation，来自维护者 Swagger 分支非官方发布），但有 query/form 语义偏差、JSON 字符串参数、无错误模型等缺陷；建议生成类型 + 手写传输层 + 规格驱动接口表（`research/openapi-and-reuse` 分支 `docs/research/openapi-and-reuse.md` @ `98f783c`）
+- [盘点 11 个模块的接口清单与通用请求/响应契约](issues/02-api-inventory.md)：文档去重后 195 个唯一端点（Core 25、Naming 29、Config 28、MCP 19、A2A 6、Prompt 24、Skills 20、AgentSpec 18、Pipeline 4、AI 资源导入 4、Agent 18），与 Swagger 3.3.0-RC 一致；若干文档/Swagger 不一致点待实测（`research/api-inventory` 分支 `docs/research/api-inventory.md` + `.json` @ `fa29774`）
+
 ## 尚未明确
 
-- 各模块接口升级为资源命令的粒度与参数取舍
-- 分页/游标/大结果集在 Agent 侧的呈现与截断策略
 - 重试、超时、并发与幂等语义
-- `--format table` 的列选择与人类可读模式细节
-- 多 profile 切换、凭证安全存储细节
 - 版本演进与 API 废弃跟进策略
 - README / Agent 接入文档结构
 
