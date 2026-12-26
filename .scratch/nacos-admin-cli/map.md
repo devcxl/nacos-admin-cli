@@ -32,6 +32,7 @@ Status: open
 - [查证是否存在可复用的 OpenAPI/Swagger 规格与官方封装](issues/03-openapi-and-reuse.md)：存在 OpenAPI 3.1.0 静态快照（154 path / 195 operation，来自维护者 Swagger 分支非官方发布），但有 query/form 语义偏差、JSON 字符串参数、无错误模型等缺陷；建议生成类型 + 手写传输层 + 规格驱动接口表（`research/openapi-and-reuse` 分支 `docs/research/openapi-and-reuse.md` @ `98f783c`）
 - [盘点 11 个模块的接口清单与通用请求/响应契约](issues/02-api-inventory.md)：文档去重后 195 个唯一端点（Core 25、Naming 29、Config 28、MCP 19、A2A 6、Prompt 24、Skills 20、AgentSpec 18、Pipeline 4、AI 资源导入 4、Agent 18），与 Swagger 3.3.0-RC 一致；若干文档/Swagger 不一致点待实测（`research/api-inventory` 分支 `docs/research/api-inventory.md` + `.json` @ `fa29774`）
 - [定命令树：哪些接口做成资源命令、怎么命名](issues/05-command-tree.md)：扁平顶层单数资源 + 资源/动词两级，主标识位置参数；AI 五资源统一生命周期动词表；A2A 命令名 `agentcard`，导入命令名 `import`；长尾诊断走 `api`
+- [定 `api` 逃生舱的参数与输入输出契约](issues/06-api-escape-hatch.md)：`api [METHOD] <path>`（默认 GET，仅 `/v3/admin/*`，容忍 `/nacos` 前缀）；`-p` 自动路由 query/form + `-q`/`--json`/`-F`/`-o` 兜底；响应同资源命令，二进制必须 `-o`；`--dry-run` 输出结构化请求对象
 
 ## 尚未明确
 
