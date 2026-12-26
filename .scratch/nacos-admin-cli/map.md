@@ -35,6 +35,7 @@ Status: open
 - [定 `api` 逃生舱的参数与输入输出契约](issues/06-api-escape-hatch.md)：`api [METHOD] <path>`（默认 GET，仅 `/v3/admin/*`，容忍 `/nacos` 前缀）；`-p` 自动路由 query/form + `-q`/`--json`/`-F`/`-o` 兜底；响应同资源命令，二进制必须 `-o`；`--dry-run` 输出结构化请求对象
 - [定认证与 profile 配置模型](issues/07-auth-profile.md)：每 profile 一个 YAML（`~/.nacos-admin/<name>.yaml`），`server` 单 URL；`auth.type` 五类（none/nacos/aliyun/token/oidc）可推断；`NACOS_ADMIN_*` 环境变量；token 磁盘缓存 `~/.cache/nacos-admin/` 自动刷新、403 重试一次；明文 0600 + 脱敏；`profile list|show|use`
 - [定输出与错误契约细节（TOON 渲染、分页、退出码）](issues/08-output-error-contract.md)：只输出 `data`，null 静默；`--select` 点号投影；`--page/--page-size/--all`；错误 stderr 单行 `error: <category>: <message>` + hint；退出码 0/1/2/3/4（成功/业务/用法/鉴权/网络）；table 限资源命令；`--verbose`
+- [定客户端实现：手写还是代码生成](issues/09-client-implementation.md)：规格驱动表（固化 `spec/api.json` 快照 + 生成 operation 表）+ 手写传输层 + 响应 RawMessage 透传；不用代码生成器；JSON 字符串参数接受内联 JSON/`@file` 并校验；依赖 cobra + yaml.v3 + toon-go + resty；30s 超时不自动重试
 
 ## 尚未明确
 
