@@ -33,6 +33,7 @@ Status: open
 - [盘点 11 个模块的接口清单与通用请求/响应契约](issues/02-api-inventory.md)：文档去重后 195 个唯一端点（Core 25、Naming 29、Config 28、MCP 19、A2A 6、Prompt 24、Skills 20、AgentSpec 18、Pipeline 4、AI 资源导入 4、Agent 18），与 Swagger 3.3.0-RC 一致；若干文档/Swagger 不一致点待实测（`research/api-inventory` 分支 `docs/research/api-inventory.md` + `.json` @ `fa29774`）
 - [定命令树：哪些接口做成资源命令、怎么命名](issues/05-command-tree.md)：扁平顶层单数资源 + 资源/动词两级，主标识位置参数；AI 五资源统一生命周期动词表；A2A 命令名 `agentcard`，导入命令名 `import`；长尾诊断走 `api`
 - [定 `api` 逃生舱的参数与输入输出契约](issues/06-api-escape-hatch.md)：`api [METHOD] <path>`（默认 GET，仅 `/v3/admin/*`，容忍 `/nacos` 前缀）；`-p` 自动路由 query/form + `-q`/`--json`/`-F`/`-o` 兜底；响应同资源命令，二进制必须 `-o`；`--dry-run` 输出结构化请求对象
+- [定认证与 profile 配置模型](issues/07-auth-profile.md)：每 profile 一个 YAML（`~/.nacos-admin/<name>.yaml`），`server` 单 URL；`auth.type` 五类（none/nacos/aliyun/token/oidc）可推断；`NACOS_ADMIN_*` 环境变量；token 磁盘缓存 `~/.cache/nacos-admin/` 自动刷新、403 重试一次；明文 0600 + 脱敏；`profile list|show|use`
 
 ## 尚未明确
 
