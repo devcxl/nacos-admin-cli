@@ -116,6 +116,21 @@ func fStr(name, param, usage string) FlagDef {
 	return FlagDef{Name: name, Param: param, Type: "string", Usage: usage}
 }
 
+// fGroup is the shared --group/-g flag used by config and naming commands.
+func fGroup(param, usage string) FlagDef {
+	return FlagDef{Name: "group", Short: "g", Param: param, Type: "string", Usage: usage}
+}
+
+// fGroupDef is --group/-g with a default that is always sent to the server.
+func fGroupDef(param, def, usage string) FlagDef {
+	return FlagDef{Name: "group", Short: "g", Param: param, Type: "string", Default: def, SendDefault: true, Usage: usage}
+}
+
+// fText is a free-text flag that also accepts @file and - (stdin).
+func fText(name, param, usage string) FlagDef {
+	return FlagDef{Name: name, Param: param, Type: "string", FromFile: true, Usage: usage}
+}
+
 func fBool(name, param, usage string) FlagDef {
 	return FlagDef{Name: name, Param: param, Type: "bool", Usage: usage}
 }

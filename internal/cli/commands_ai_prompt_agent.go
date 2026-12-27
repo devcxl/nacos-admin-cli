@@ -35,7 +35,7 @@ func promptSpec() *CommandSpec {
 		flag(
 			fStr("based-on-version", "basedOnVersion", "基于哪个版本创建草稿"),
 			fStr("target-version", "targetVersion", "目标版本号"),
-			fStr("template", "template", "Prompt 模板内容"),
+			fText("template", "template", "Prompt 模板内容（支持 @file 或 - 读 stdin）"),
 			fJSON("variables", "variables", "模板变量定义（JSON 数组字符串）"),
 			fStr("commit-msg", "commitMsg", "提交说明"),
 			fStr("description", "description", "描述"),
@@ -44,7 +44,7 @@ func promptSpec() *CommandSpec {
 		examples("nacos-admin prompt draft create my-prompt --based-on-version 1.0.0 --target-version 1.1.0 --template 'Hello {{name}}'")
 	draftUpdate := keyArg(cmd("update", "更新 Prompt 草稿", "6.13").use("update <promptKey>")).
 		flag(
-			req(fStr("template", "template", "Prompt 模板内容")),
+			req(fText("template", "template", "Prompt 模板内容（支持 @file 或 - 读 stdin）")),
 			fJSON("variables", "variables", "模板变量定义（JSON 数组字符串）"),
 			fStr("commit-msg", "commitMsg", "提交说明"),
 		).
