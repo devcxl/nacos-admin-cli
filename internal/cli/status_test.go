@@ -173,8 +173,8 @@ func TestErrorsAndExitCodes(t *testing.T) {
 		{"unknown format", "", func(u string) []string { return []string{"--server", u, "status", "--format", "xml"} }, 2, []string{`error: usage: unknown output format "xml"`, "hint:"}},
 		{"unknown command", "", func(u string) []string { return []string{"bogus"} }, 2, []string{"error: usage: unknown command", "hint:"}},
 		{"unknown flag", "", func(u string) []string { return []string{"--server", u, "status", "--nope"} }, 2, []string{"error: usage: unknown flag"}},
-		{"missing arg", "", func(u string) []string { return []string{"--server", u, "config", "get"} }, 2, []string{"error: usage: missing required argument <dataId>", "hint: usage: nacos-admin config get <dataId> --group <group>"}},
-		{"missing required flag", "", func(u string) []string { return []string{"--server", u, "config", "get", "my-data"} }, 2, []string{"error: usage: missing required flag --group", "example: nacos-admin config get my-data --group DEFAULT_GROUP"}},
+		{"missing arg", "", func(u string) []string { return []string{"--server", u, "config", "get"} }, 2, []string{"error: usage: missing required argument <dataId>", "hint: usage: nacos-admin config get <dataId> [flags]", "example: nacos-admin config get my-data"}},
+		{"missing required flag", "", func(u string) []string { return []string{"--server", u, "config", "history", "get", "my-data"} }, 2, []string{"error: usage: missing required flag --nid", "example: nacos-admin config history get my-data --group DEFAULT_GROUP --nid 123"}},
 		{"no server", "", func(u string) []string { return []string{"status"} }, 2, []string{"error: usage: no server configured", "hint: set --server"}},
 	}
 	for _, tc := range tests {

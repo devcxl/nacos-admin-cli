@@ -46,6 +46,7 @@ type FlagDef struct {
 	Required    bool
 	Default     string
 	SendDefault bool
+	FromFile    bool
 	Usage       string
 	In          string // optional location override: query|form
 }
@@ -495,6 +496,13 @@ func (st *runState) buildRequest(cmd *cobra.Command, cs *CommandSpec, op *spec.O
 			req.JSONBody = body
 			continue
 		}
+		if fd.FromFile {
+			text, err := st.readTextArg(val, "--"+fd.Name)
+			if err != nil {
+				return req, err
+			}
+			val = text
+		}
 		if fd.Param == "" {
 			continue
 		}
@@ -713,6 +721,30 @@ func (st *runState) readJSONArg(arg, flagName string) ([]byte, error) {
 		return nil, apperr.Usage(fmt.Sprintf("invalid JSON for %s: %v", flagName, err), "pass valid JSON inline, @file.json, or - to read stdin")
 	}
 	return buf.Bytes(), nil
+}
+
+// readTextArg resolves a free-text flag value: "-" reads stdin, "@file" reads a
+// file, "@@text" is the literal text starting with '@', anything else is inline.
+func (st *runState) readTextArg(arg, flagName string) (string, error) {
+	switch {
+	case arg == "-":
+		raw, err := io.ReadAll(st.stdinReader())
+		if err != nil {
+			return "", apperr.Usage(fmt.Sprintf("cannot read %s from stdin: %v", flagName, err), "pass inline text, @file, or - to read stdin")
+		}
+		return string(raw), nil
+	case strings.HasPrefix(arg, "@@"):
+		return arg[1:], nil
+	case strings.HasPrefix(arg, "@"):
+		file := strings.TrimPrefix(arg, "@")
+		raw, err := os.ReadFile(st.app.resolvePath(file))
+		if err != nil {
+			return "", apperr.Usage(fmt.Sprintf("cannot read %s from file %s: %v", flagName, file, err), "pass inline text, @file, or - to read stdin")
+		}
+		return string(raw), nil
+	default:
+		return arg, nil
+	}
 }
 
 func (st *runState) normalizeJSONString(arg, flagName string) (string, error) {

@@ -207,7 +207,7 @@ func (st *runState) printRootHelp(w io.Writer, root *cobra.Command) {
 	fmt.Fprintln(w, "示例:")
 	fmt.Fprintln(w, "  nacos-admin profile add default --server http://127.0.0.1:8848/nacos --username nacos --password-stdin")
 	fmt.Fprintln(w, "  nacos-admin --server http://127.0.0.1:8848/nacos status")
-	fmt.Fprintln(w, "  nacos-admin --format json config get my-data --group DEFAULT_GROUP")
+	fmt.Fprintln(w, "  nacos-admin --format json config get my-data")
 	fmt.Fprintln(w, "  nacos-admin schema")
 	fmt.Fprintln(w, "  nacos-admin api GET /v3/admin/core/namespace/list")
 }

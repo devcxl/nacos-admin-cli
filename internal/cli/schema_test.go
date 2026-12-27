@@ -75,7 +75,7 @@ func TestSchemaJSON(t *testing.T) {
 	foundGroup := false
 	for _, f := range n.Flags {
 		if f.Name == "group" {
-			foundGroup = f.Required && f.Type == "string"
+			foundGroup = !f.Required && f.Type == "string" && f.Default == "DEFAULT_GROUP" && f.Short == "g"
 		}
 	}
 	if !foundGroup {
