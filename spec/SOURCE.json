@@ -1,0 +1,8 @@
+{
+  "url": "https://nacos.io/swagger/admin/zh/api.json",
+  "version": "3.3.0-RC",
+  "sha256": "a57b1db78e86651dbcb9f31a20384b976c30f84a69e54875b660c7937035ae3f",
+  "bytes": 255689,
+  "fetchedAt": "2026-12-27",
+  "note": "Nacos 3.x Admin API Swagger snapshot (paths /v3/admin/*)"
+}

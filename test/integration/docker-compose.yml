@@ -1,0 +1,41 @@
+# Local integration environment: Nacos 3.3 standalone with Admin API auth
+# enabled (port 18848) and disabled (port 18849).
+# Credentials here are local test fixtures only; never reuse them.
+services:
+  nacos-auth:
+    image: nacos/nacos-server:v3.3.0-slim
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_ADMIN_ENABLE: "true"
+      NACOS_AUTH_CONSOLE_ENABLE: "true"
+      NACOS_AUTH_SYSTEM_TYPE: nacos
+      NACOS_AUTH_TOKEN: "aXQtbG9jYWwtdGVzdC1zZWNyZXQta2V5LTMyLWJ5dGVzISE="
+      NACOS_AUTH_IDENTITY_KEY: serverIdentity
+      NACOS_AUTH_IDENTITY_VALUE: security
+    ports:
+      - "18848:8848"
+      - "19848:9848"
+      - "18080:8080"
+
+  nacos-noauth:
+    image: nacos/nacos-server:v3.3.0-slim
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+      NACOS_AUTH_ENABLE: "false"
+      NACOS_AUTH_ADMIN_ENABLE: "false"
+      NACOS_AUTH_CONSOLE_ENABLE: "false"
+      NACOS_AUTH_SYSTEM_TYPE: nacos
+      NACOS_AUTH_TOKEN: "aXQtbG9jYWwtdGVzdC1zZWNyZXQta2V5LTMyLWJ5dGVzISE="
+      NACOS_AUTH_IDENTITY_KEY: serverIdentity
+      NACOS_AUTH_IDENTITY_VALUE: security
+    ports:
+      - "18849:8848"
+      - "19849:9848"
+      - "18081:8080"
