@@ -29,9 +29,14 @@ make install          # go install ./cmd/nacos-admin
 nacos-admin --server http://127.0.0.1:8848/nacos status
 nacos-admin --server http://127.0.0.1:8848/nacos status liveness
 
+# 创建 profile（凭证从 stdin 传入，写入 0600 文件并设为当前）
+printf 'nacos' | nacos-admin profile add default --server http://127.0.0.1:8848/nacos --username nacos --password-stdin --use
+nacos-admin --version
+
 # 使用 profile（~/.nacos-admin/default.yaml）
 nacos-admin namespace list
-nacos-admin config get my-data --group DEFAULT_GROUP
+nacos-admin config get my-data                    # --group 默认 DEFAULT_GROUP，可用 -g 覆盖
+nacos-admin config publish my-data --content @app.yaml --type yaml
 nacos-admin --format json config search --config-detail 'server.port' --all
 nacos-admin --format table service list
 
@@ -61,12 +66,17 @@ auth:
 ```
 
 ```bash
-nacos-admin profile list
+# 非交互创建 profile（推荐用 stdin 传凭证；--server/-n/--timeout/--username 复用全局选项）
+printf 'nacos' | nacos-admin profile add default --server http://127.0.0.1:8848/nacos --username nacos --password-stdin --use
+printf 'token' | nacos-admin profile add prod --server https://nacos.example.com/nacos --token-stdin --use
+nacos-admin profile add local --server 127.0.0.1:8848 --auth-type none
+
+nacos-admin profile list [--format table]
 nacos-admin profile show [name]        # 凭证脱敏
 nacos-admin profile use dev            # 写入 current
 ```
 
-Profile 文件请设为 `0600`（权限过宽会在 stderr 给出警告）；凭证明文存储，不做自研加密。
+`profile add` 支持 `none`/`nacos`/`aliyun`/`token`/`oidc`：aliyun 用 `--access-key` + `--secret-key-stdin`（可选 `--security-token-stdin`），oidc 用 `--issuer` 或 `--token-endpoint` + `--client-id` + `--client-secret-stdin`；已存在需 `--force` 覆盖。凭证类值也可来自 `NACOS_ADMIN_*` 环境变量。Profile 文件固定写为 `0600`（权限过宽会在 stderr 给出警告）；凭证明文存储，不做自研加密。
 
 ### 认证方式
 
@@ -101,12 +111,15 @@ Profile 文件请设为 `0600`（权限过宽会在 stderr 给出警告）；凭
 | `--verbose` | 把脱敏后的请求摘要写 stderr |
 | `-o, --output <file>` | 把响应体写入文件（下载类命令与 `api`；二进制响应必须指定） |
 | `--username` / `--password` / `--password-stdin` / `--token-stdin` | 一次性凭证覆盖 |
+| `--version` | 输出版本号（等价于 `nacos-admin version`） |
 
 ## 输出、分页与错误
 
 - 成功只输出解包后的 `data`；`data` 为 `null` 时 stdout 为空、退出码 0；成功 `message` 不输出。
 - 分页命令默认单页、原样输出 Page 结构（`totalCount`/`pageNumber`/`pagesAvailable`/`pageItems`）；`--page`/`--page-size` 控制单页；`--all` 自动翻完所有页并输出合并后的 `pageItems` 数组（与 `--page` 互斥）。游标分页（`import search`）原样输出。
 - 请求 API 需要 JSON 字符串的参数（如 `metadata`、`selector`、`labels`、`serverSpecification`、`callInterfaces`）的 flag 接受内联 JSON、`@file.json` 或 `-`（读 stdin），校验合法后压缩为 JSON 字符串传给 API。
+- 自由文本参数（`config publish --content`、`config gray publish --content`、`prompt draft create|update --template`）同样接受内联文本、`@file` 或 `-`（读 stdin，原样保留内容与换行）；字面量以 `@` 开头时写成 `@@text`。
+- `config` 单配置操作（`get`/`publish`/`delete`/`listeners`/`metadata set`/`history`/`gray`）的 `-g/--group` 默认 `DEFAULT_GROUP`，可省略；`config search`、`config export` 的 `--group` 是过滤条件，不设默认。`service`/`instance` 的 `--group` 同样支持 `-g`。
 - 错误：stderr 输出 `error: <category>: <message>`（可带 `(http=... nacos_code=...)`），必要时另起 `hint: ...`；`category` ∈ `usage`/`auth`/`network`/`business`/`internal`。
 - 退出码：`0` 成功；`1` 业务或服务端错误；`2` 用法与参数错误；`3` 鉴权与权限失败；`4` 网络与连接失败。
 - 凭证、token、secret、签名头在错误、`--verbose`、`--dry-run` 输出中一律脱敏为 `***`。
