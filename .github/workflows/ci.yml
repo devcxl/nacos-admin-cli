@@ -10,23 +10,39 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GOTOOLCHAIN: auto
 
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: true
       - name: gofmt
         run: |
           files="$(gofmt -l cmd internal test)"
           if [ -n "$files" ]; then echo "gofmt needed on:"; echo "$files"; exit 1; fi
       - name: go vet
         run: go vet ./...
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+          args: --timeout=5m
+      - name: actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          bin="$(go env GOPATH)/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/actionlint"
       - name: spec coverage
         run: |
           go generate ./internal/spec
@@ -35,23 +51,68 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: go test -race
-        run: go test -race -count=1 -coverprofile=coverage.txt ./...
+          cache: true
+      - name: go mod verify
+        run: go mod verify
+      - name: go test
+        run: go test -race -shuffle=on -count=1 -covermode=atomic -coverprofile=coverage.txt ./...
       - name: coverage summary
-        run: go tool cover -func=coverage.txt | tail -n 1
+        run: |
+          {
+            echo "### Test coverage"
+            echo '```'
+            go tool cover -func=coverage.txt | tail -n 1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage.txt
+          if-no-files-found: error
+          retention-days: 7
 
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - run: go build ./...
-      - run: make build VERSION=0.0.0-ci
-      - run: ./bin/nacos-admin version
+          cache: true
+      - name: build
+        run: go build ./...
+      - name: version injection
+        shell: bash
+        run: |
+          out="$(go run -ldflags "-X main.version=0.0.0-ci" ./cmd/nacos-admin version)"
+          echo "$out"
+          case "$out" in
+            *0.0.0-ci*) ;;
+            *) echo "version injection failed"; exit 1 ;;
+          esac
+
+  vulncheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./...

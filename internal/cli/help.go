@@ -175,8 +175,8 @@ func (st *runState) helpFunc(cmd *cobra.Command, args []string) {
 }
 
 func (st *runState) printRootHelp(w io.Writer, root *cobra.Command) {
-	fmt.Fprintln(w, "nacos-admin — 面向 Agent 的 Nacos 3.x 运维 API CLI")
-	fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w, "nacos-admin — 面向 Agent 的 Nacos 3.x 运维 API CLI")
+	_, _ = fmt.Fprintln(w)
 	fmt.Fprintln(w, root.Long)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "用法:")

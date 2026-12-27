@@ -4,9 +4,25 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * 1"
+  pull_request:
+    paths:
+      - "cmd/**"
+      - "internal/**"
+      - "test/**"
+      - "go.mod"
+      - "go.sum"
+      - "Makefile"
+      - ".github/workflows/integration.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: integration-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GOTOOLCHAIN: auto
 
 jobs:
   nacos:
@@ -17,5 +33,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: true
       - name: integration tests against Nacos 3.3
         run: make test-integration

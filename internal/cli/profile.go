@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/devcxl/nacos-admin-cli/internal/apperr"
 	"github.com/devcxl/nacos-admin-cli/internal/config"
@@ -127,20 +125,4 @@ func profileSpec() *CommandSpec {
 	}
 	g := group("profile", "管理连接 profile（~/.nacos-admin/<name>.yaml）", list, show, use)
 	return g
-}
-
-// profileDir is kept for tests and helpers that need the resolved directory.
-func (st *runState) profileDir() string {
-	return filepath.Join(st.app.homeDir(), ".nacos-admin")
-}
-
-// sanitizePathDisplay keeps absolute paths readable in errors.
-func sanitizePathDisplay(p string) string {
-	if p == "" {
-		return ""
-	}
-	if cwd, err := os.Getwd(); err == nil && strings.HasPrefix(p, cwd) {
-		return strings.TrimPrefix(p, cwd)
-	}
-	return p
 }

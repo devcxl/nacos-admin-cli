@@ -204,8 +204,9 @@ make dist             # goreleaser 快照构建
 - 规格快照：`spec/api.json`（来源 `https://nacos.io/swagger/admin/zh/api.json`，版本与 sha256 记录在 `spec/SOURCE.json`）；章节号映射在 `spec/chapters.json`；`internal/spec/gen` 生成 `internal/spec/operations_gen.go`。
 - 调研笔记：`docs/research/`（`api-inventory.md/json`、`auth-facts.md`、`openapi-and-reuse.md`、`cli-conventions.md`）。
 - 单元测试主接缝：`cli.App.Run(args)`（注入 I/O、env、工作目录、HTTP 传输与时钟），用 `httptest` 模拟 Nacos/IdP/MSE 服务；纯函数（SPAS 签名、`--select`、渲染、分页合并、operation 表）直接单测。
-- 集成测试（`test/integration`，`integration` build tag）对真实 Nacos 3.3 验证登录/403、query/form、上传下载、资源命令与 `api`；由 `make test-integration` 或手动/定时 workflow 触发，不阻塞每个 PR。
-- CI：gofmt、`go vet`、`go test -race`、`go build`、规格覆盖度检查；`v*` tag 触发 goreleaser 发布 linux/darwin/windows × amd64/arm64 归档与 `checksums.txt`。
+- 集成测试（`test/integration`，`integration` build tag）对真实 Nacos 3.3 验证登录/403、query/form、上传下载、资源命令与 `api`；`integration.yml` 在相关路径的 PR、每周定时和手动触发时运行，也可本地 `make test-integration`。
+- CI（`.github/workflows/ci.yml`）：gofmt、`go vet`、golangci-lint、actionlint、规格覆盖度检查、`go test -race -shuffle=on`（coverage 作为 artifact 上传）、Linux/macOS/Windows 构建与版本注入、`govulncheck`。另有 CodeQL 扫描、PR 依赖审查和 Dependabot 周检。
+- CD（`.github/workflows/release.yml`）：`v*` tag（或手动指定已有 tag）先跑完整校验，再由 goreleaser 发布 linux/darwin/windows × amd64/arm64 归档与 `checksums.txt`，并通过 `actions/attest-build-provenance` 生成构建来源证明。
 
 ## 范围之外
 

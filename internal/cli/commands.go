@@ -116,10 +116,6 @@ func fStr(name, param, usage string) FlagDef {
 	return FlagDef{Name: name, Param: param, Type: "string", Usage: usage}
 }
 
-func fStrP(name, short, param, usage string) FlagDef {
-	return FlagDef{Name: name, Short: short, Param: param, Type: "string", Usage: usage}
-}
-
 func fBool(name, param, usage string) FlagDef {
 	return FlagDef{Name: name, Param: param, Type: "bool", Usage: usage}
 }
@@ -155,11 +151,6 @@ func fBody(usage string) FlagDef {
 func req(fd FlagDef) FlagDef { fd.Required = true; return fd }
 func def(fd FlagDef, d string) FlagDef {
 	fd.Default = d
-	return fd
-}
-func sendDefault(fd FlagDef) FlagDef { fd.SendDefault = true; return fd }
-func short(fd FlagDef, s string) FlagDef {
-	fd.Short = s
 	return fd
 }
 

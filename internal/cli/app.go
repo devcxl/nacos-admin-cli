@@ -209,15 +209,15 @@ func (st *runState) printError(ae *apperr.Error) {
 		}
 		line += ")"
 	}
-	fmt.Fprintln(st.app.Stderr, line)
+	_, _ = fmt.Fprintln(st.app.Stderr, line)
 	if ae.Hint != "" {
-		fmt.Fprintf(st.app.Stderr, "hint: %s\n", st.redact(singleLine(ae.Hint)))
+		_, _ = fmt.Fprintf(st.app.Stderr, "hint: %s\n", st.redact(singleLine(ae.Hint)))
 	}
 }
 
 func (st *runState) logf(format string, args ...any) {
 	msg := fmt.Sprintf(format, args...)
-	fmt.Fprintf(st.app.Stderr, "verbose: %s\n", st.redact(msg))
+	_, _ = fmt.Fprintf(st.app.Stderr, "verbose: %s\n", st.redact(msg))
 }
 
 func (st *runState) addSecrets(values ...string) {
@@ -363,7 +363,7 @@ func (st *runState) resolve() (*config.Resolved, error) {
 	if !st.warned {
 		st.warned = true
 		for _, w := range warnings {
-			fmt.Fprintf(st.app.Stderr, "warning: %s\n", w)
+			_, _ = fmt.Fprintf(st.app.Stderr, "warning: %s\n", w)
 		}
 	}
 	return res, nil

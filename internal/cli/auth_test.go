@@ -588,8 +588,7 @@ func TestOIDC403RefreshRetry(t *testing.T) {
 
 func TestOIDCDirectTokenEndpoint(t *testing.T) {
 	tokenCalls := 0
-	var idp *fakeNacos
-	idp = newFakeNacos(t, func(w http.ResponseWriter, r *http.Request, body []byte) {
+	idp := newFakeNacos(t, func(w http.ResponseWriter, r *http.Request, body []byte) {
 		if r.URL.Path == "/oauth/token" {
 			tokenCalls++
 			_ = r.ParseForm()

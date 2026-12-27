@@ -50,8 +50,6 @@ func newFakeNacos(t *testing.T, handler func(w http.ResponseWriter, r *http.Requ
 	return f
 }
 
-func (f *fakeNacos) url() string { return f.server.URL }
-
 func (f *fakeNacos) reqs() []recordedRequest {
 	f.mu.Lock()
 	defer f.mu.Unlock()

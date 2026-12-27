@@ -10,9 +10,6 @@ import (
 
 func TestAPIRequests(t *testing.T) {
 	fake := newFakeNacos(t, func(w http.ResponseWriter, r *http.Request, body []byte) {
-		if r.URL.Path == "/nacos/v3/admin/cs/config/export" && r.Header.Get("Accept") == "" {
-			// still JSON unless -o path handled separately
-		}
 		okData(w, `{"ok":true}`)
 	})
 	zip := writeFile(t, t.TempDir(), "skill.zip", "ZIPDATA", 0o644)
