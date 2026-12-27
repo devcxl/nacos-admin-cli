@@ -10,9 +10,11 @@ func (st *runState) buildRoot() *cobra.Command {
 		Use:           "nacos-admin",
 		Short:         "面向 Agent 的 Nacos 3.x 运维 API CLI",
 		Long:          "nacos-admin 调用 Nacos 3.x 的 /v3/admin/* 运维 API，覆盖 Core、Naming、Config、MCP、A2A、Prompt、Skills、AgentSpec、Pipeline、AI 资源导入与 Agent 管理。\n默认输出 TOON（省上下文），可用 --format json|yaml|table 切换；错误写 stderr 并返回分类退出码。",
+		Version:       st.app.Version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
+	root.SetVersionTemplate("nacos-admin {{.Version}}\n")
 	st.root = root
 	pf := root.PersistentFlags()
 	pf.StringVar(&st.flagProfile, "profile", "", "profile 名称（覆盖 NACOS_ADMIN_PROFILE 与 ~/.nacos-admin/current）")

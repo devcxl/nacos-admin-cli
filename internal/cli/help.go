@@ -210,6 +210,7 @@ func (st *runState) printRootHelp(w io.Writer, root *cobra.Command) {
 	fmt.Fprintln(w, "  nacos-admin --format json config get my-data")
 	fmt.Fprintln(w, "  nacos-admin schema")
 	fmt.Fprintln(w, "  nacos-admin api GET /v3/admin/core/namespace/list")
+	fmt.Fprintln(w, "  nacos-admin --version")
 }
 
 func countLeaves(cs *CommandSpec) int {
