@@ -253,8 +253,68 @@ func LoadFile(path string) (*Profile, error) {
 	return &p, nil
 }
 
+// ValidateProfileName rejects names that are empty, unsafe as file names, or
+// could escape the profile directory.
+func ValidateProfileName(name string) error {
+	if name == "" {
+		return Usagef("profile name must not be empty")
+	}
+	if len(name) > 64 {
+		return Usagef("profile name %q is too long (max 64 characters)", name)
+	}
+	for i, r := range name {
+		ok := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '.' || r == '_' || r == '-'
+		if !ok {
+			return Usagef("invalid profile name %q (allowed: letters, digits, '.', '_' and '-')", name)
+		}
+		if i == 0 && r == '.' {
+			return Usagef("invalid profile name %q (must not start with '.')", name)
+		}
+	}
+	return nil
+}
+
+// WriteProfile atomically writes <dir>/<name>.yaml with mode 0600.
+func WriteProfile(dir, name string, p *Profile) (string, error) {
+	if err := ValidateProfileName(name); err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	raw, err := yaml.Marshal(p)
+	if err != nil {
+		return "", err
+	}
+	path := filepath.Join(dir, name+".yaml")
+	tmp, err := os.CreateTemp(dir, "."+name+".tmp-*")
+	if err != nil {
+		return "", err
+	}
+	tmpName := tmp.Name()
+	defer func() { _ = os.Remove(tmpName) }()
+	if err := tmp.Chmod(0o600); err != nil {
+		_ = tmp.Close()
+		return "", err
+	}
+	if _, err := tmp.Write(raw); err != nil {
+		_ = tmp.Close()
+		return "", err
+	}
+	if err := tmp.Close(); err != nil {
+		return "", err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		return "", err
+	}
+	return path, nil
+}
+
 // LoadProfile loads <dir>/<name>.yaml. A missing file returns (nil, path, nil).
 func LoadProfile(dir, name string) (*Profile, string, error) {
+	if err := ValidateProfileName(name); err != nil {
+		return nil, "", err
+	}
 	path := filepath.Join(dir, name+".yaml")
 	p, err := LoadFile(path)
 	if err != nil {

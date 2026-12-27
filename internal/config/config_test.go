@@ -188,3 +188,43 @@ func TestProfileFiles(t *testing.T) {
 		t.Errorf("unexpected warning for 0600 profile")
 	}
 }
+
+func TestProfileNameAndWrite(t *testing.T) {
+	for _, bad := range []string{"", ".hidden", "..", "../x", "a/b", "a b", "名字"} {
+		if err := ValidateProfileName(bad); err == nil {
+			t.Errorf("ValidateProfileName(%q) should fail", bad)
+		}
+	}
+	for _, ok := range []string{"default", "dev", "prod-1", "my.profile", "a_b"} {
+		if err := ValidateProfileName(ok); err != nil {
+			t.Errorf("ValidateProfileName(%q) = %v", ok, err)
+		}
+	}
+	dir := filepath.Join(t.TempDir(), ".nacos-admin")
+	path, err := WriteProfile(dir, "dev", &Profile{
+		Server:    "http://127.0.0.1:8848/nacos",
+		Namespace: "public",
+		Timeout:   "30s",
+		Auth:      Auth{Type: "token", Token: "tok"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if path != filepath.Join(dir, "dev.yaml") {
+		t.Errorf("path = %q", path)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Errorf("mode = %o, want 600", info.Mode().Perm())
+	}
+	p, _, err := LoadProfile(dir, "dev")
+	if err != nil || p == nil || p.Auth.Type != "token" || p.Auth.Token != "tok" {
+		t.Fatalf("load written profile: %+v %v", p, err)
+	}
+	if _, err := WriteProfile(dir, "../evil", p); err == nil {
+		t.Errorf("WriteProfile accepted an unsafe name")
+	}
+}
