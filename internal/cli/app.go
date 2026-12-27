@@ -282,6 +282,9 @@ func (st *runState) resolve() (*config.Resolved, error) {
 				return nil, apperr.Usage(fmt.Sprintf("config file not found: %s", configFlag), "check --config / NACOS_ADMIN_CONFIG")
 			}
 			if config.IsUsage(err) {
+				if strings.Contains(err.Error(), "profile name") {
+					return nil, apperr.Usage(err.Error(), "profile names may only contain letters, digits, '.', '_' and '-'")
+				}
 				return nil, apperr.Usage(err.Error(), "profile files are YAML with server, namespace, timeout and auth sections")
 			}
 			return nil, apperr.Usage(err.Error(), "")
@@ -299,7 +302,7 @@ func (st *runState) resolve() (*config.Resolved, error) {
 		}
 		if p == nil && explicitProfile != "" {
 			return nil, apperr.Usage(fmt.Sprintf("profile not found: %s", profileName),
-				fmt.Sprintf("run `nacos-admin profile list` or create %s", pth))
+				"run `nacos-admin profile list` or add it with `nacos-admin profile add <name> --server <url>`")
 		}
 		prof = p
 		path = pth
@@ -372,7 +375,7 @@ func (st *runState) resolve() (*config.Resolved, error) {
 func configHint(msg string) string {
 	switch {
 	case strings.Contains(msg, "no server configured"):
-		return "set --server <url>, NACOS_ADMIN_SERVER, or create a profile at ~/.nacos-admin/<name>.yaml"
+		return "set --server <url>, NACOS_ADMIN_SERVER, or create a profile with `nacos-admin profile add <name> --server <url>`"
 	case strings.Contains(msg, "invalid timeout"):
 		return "use a positive duration such as 30s or 1m"
 	case strings.Contains(msg, "unknown auth.type"):

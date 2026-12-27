@@ -153,8 +153,8 @@ func TestProfileCommands(t *testing.T) {
 		t.Errorf("use missing: code=%d stderr=%q", res.code, res.stderr)
 	}
 	res = runCLI(t, []string{"profile", "list", "--format", "table"}, runOpts{home: home})
-	if res.code != 2 || !strings.Contains(res.stderr, "table is not supported") {
-		t.Errorf("profile table: code=%d stderr=%q", res.code, res.stderr)
+	if res.code != 0 || !strings.Contains(res.stdout, "name") || !strings.Contains(res.stdout, "current") || !strings.Contains(res.stdout, "dev") || !strings.Contains(res.stdout, "prod") {
+		t.Errorf("profile table: code=%d stdout=%q stderr=%q", res.code, res.stdout, res.stderr)
 	}
 	// --config makes show read the single file
 	cfg := writeFile(t, t.TempDir(), "single.yaml", "server: http://single.example\n", 0o600)
