@@ -296,6 +296,9 @@ func childUse(cs *CommandSpec) string {
 }
 
 func (st *runState) usageHintNoFlags(cmd *cobra.Command, cs *CommandSpec) string {
+	if cs.UsageOverride != "" {
+		return cs.UsageOverride
+	}
 	line := "nacos-admin " + st.paths[cmd]
 	for _, a := range cs.Args {
 		if a.Optional {

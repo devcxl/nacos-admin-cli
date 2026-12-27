@@ -153,7 +153,7 @@ func (st *runState) toAppError(err error) *apperr.Error {
 	hint := ""
 	switch {
 	case strings.Contains(msg, "unknown command"):
-		hint = "run `nacos-admin --help` to list available commands"
+		hint = unknownCommandHint(msg)
 	case strings.Contains(msg, "unknown flag"), strings.Contains(msg, "unknown shorthand flag"):
 		hint = "run `nacos-admin <command> --help` to see supported flags"
 	case strings.Contains(msg, "flag needs an argument"), strings.Contains(msg, "invalid argument"):
@@ -185,6 +185,20 @@ func singleLine(s string) string {
 		b.WriteRune(r)
 	}
 	return strings.TrimSpace(b.String())
+}
+
+func unknownCommandHint(msg string) string {
+	parent := ""
+	if i := strings.Index(msg, `for "`); i >= 0 {
+		rest := msg[i+5:]
+		if j := strings.Index(rest, `"`); j > 0 {
+			parent = rest[:j]
+		}
+	}
+	if parent == "" || parent == "nacos-admin" {
+		return "run `nacos-admin --help` to list available commands"
+	}
+	return fmt.Sprintf("run `%s --help` to list available commands", parent)
 }
 
 func (st *runState) printError(ae *apperr.Error) {
@@ -282,9 +296,6 @@ func (st *runState) resolve() (*config.Resolved, error) {
 				return nil, apperr.Usage(fmt.Sprintf("config file not found: %s", configFlag), "check --config / NACOS_ADMIN_CONFIG")
 			}
 			if config.IsUsage(err) {
-				if strings.Contains(err.Error(), "profile name") {
-					return nil, apperr.Usage(err.Error(), "profile names may only contain letters, digits, '.', '_' and '-'")
-				}
 				return nil, apperr.Usage(err.Error(), "profile files are YAML with server, namespace, timeout and auth sections")
 			}
 			return nil, apperr.Usage(err.Error(), "")
@@ -296,6 +307,9 @@ func (st *runState) resolve() (*config.Resolved, error) {
 		p, pth, err := config.LoadProfile(dir, profileName)
 		if err != nil {
 			if config.IsUsage(err) {
+				if strings.Contains(err.Error(), "profile name") {
+					return nil, apperr.Usage(err.Error(), "profile names may only contain letters, digits, '.', '_' and '-'")
+				}
 				return nil, apperr.Usage(err.Error(), "profile files are YAML with server, namespace, timeout and auth sections")
 			}
 			return nil, apperr.Usage(err.Error(), "")
